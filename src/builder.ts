@@ -22,6 +22,7 @@ export class RequestBuilder {
     this.config = {
       timeout: options.requestConfig.timeout || options.baseRequestConfig.timeout,
       responseType: options.requestConfig.responseType || options.baseRequestConfig.responseType,
+      adapter: options.requestConfig.adapter || options.baseRequestConfig.adapter,
       headers: {
         Accept: 'application/json',
         'Content-Type': 'application/json',

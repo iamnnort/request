@@ -25,7 +25,10 @@ export type RequestConfig = Omit<AxiosRequestConfig, 'baseURL' | 'url'> & {
   redactedValues?: string[];
 };
 
-export type BaseRequestConfig = Pick<AxiosRequestConfig, 'auth' | 'headers' | 'timeout' | 'responseType'> & {
+export type BaseRequestConfig = Pick<
+  AxiosRequestConfig,
+  'auth' | 'headers' | 'timeout' | 'responseType' | 'adapter'
+> & {
   baseUrl?: string;
   baseUrlName?: string;
   baseUrlMap?: Record<string, string>;

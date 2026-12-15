@@ -153,6 +153,7 @@ The header name defaults to `x-signature` and can be customized via `signer.head
 | `apiKey`                 | `string`                 | API key sent via `x-api-key` header                            |
 | `timeout`                | `number`                 | Request timeout in milliseconds                                |
 | `responseType`           | `string`                 | Response type (e.g. `json`, `text`, `stream`)                  |
+| `adapter`                | `function`               | Custom axios adapter that replaces the HTTP transport          |
 | `logger`                 | `object`                 | Logger configuration                                           |
 | `logger.name`            | `string`                 | Name used as the logger label                                  |
 | `logger.level`           | `string`                 | Log level (`trace`, `debug`, `info`, `warn`, `error`, `fatal`) |
