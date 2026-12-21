@@ -165,7 +165,7 @@ export class RequestDataSource<
         return;
       }
 
-      if (!paginationDto.unpaged && pagination.currentPage >= limitDto.maxPage) {
+      if (paginationDto.page - 1 >= limitDto.maxPage) {
         if (responseConfig.bulkCallback) {
           await responseConfig.bulkCallback(paginationDto.page);
         }
