@@ -3,6 +3,7 @@ export type PaginationDto = {
   page?: number | null;
   pageSize?: number | null;
   bulkSize?: number | null;
+  consume?: boolean | null;
 };
 
 export type Pagination = {

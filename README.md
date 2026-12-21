@@ -195,6 +195,35 @@ The header name defaults to `x-signature` and can be customized via `signer.head
 | `bulkRemove` | `DELETE`    | Remove multiple entities                   |
 | `common`     | any         | Execute a custom request                   |
 
+### Paginated search
+
+`bulkSearch` requests pages one by one and yields the entities of each page:
+
+```typescript
+const clientGen = dataSource.bulkSearch({
+  params: {
+    pageSize: 30,
+    bulkSize: 10,
+    consume: true,
+    status: 'pending',
+  },
+});
+
+for await (const clients of clientGen) {
+  await dataSource.bulkUpdate({
+    data: clients.map((client) => ({ id: client.id, status: 'enqueued' })),
+  });
+}
+```
+
+| Parameter         | Type      | Description                                                                                                 |
+| ----------------- | --------- | ----------------------------------------------------------------------------------------------------------- |
+| `params.page`     | `number`  | Page to start from (default: `1`)                                                                           |
+| `params.pageSize` | `number`  | Entities per page (default: `30`)                                                                           |
+| `params.bulkSize` | `number`  | Maximum number of pages per run (default: no limit)                                                         |
+| `params.unpaged`  | `boolean` | Paginate by cursor: each next page is requested with the `pageCursor` returned by the previous one          |
+| `params.consume`  | `boolean` | Request the same page every time: for searches whose processed entities leave the result (e.g. by a status) |
+
 ### Method picking
 
 Use `pickRequestDataSource` to expose only specific methods on a data source. Methods that are not listed become compile-time errors.

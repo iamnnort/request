@@ -90,7 +90,7 @@ export class RequestDataSource<
   ): AsyncGenerator<PaginationResponse<T>>;
 
   async *bulkCommon<T>(requestConfig: RequestConfig, responseConfig: ResponseConfig = {}) {
-    const { page, pageSize, bulkSize, unpaged, ...searchDto } = requestConfig.params || {};
+    const { page, pageSize, bulkSize, unpaged, consume, ...searchDto } = requestConfig.params || {};
 
     const paginationDto = {
       page: page || 1,
@@ -100,9 +100,11 @@ export class RequestDataSource<
     };
 
     const limitDto = {
-      maxPage: bulkSize ? paginationDto.page - 1 + bulkSize : Infinity,
+      maxPages: bulkSize || Infinity,
       maxAttempts: responseConfig.maxAttempts || 1,
     };
+
+    let fetchedPages = 0;
 
     const request = async () => {
       for (let attempt = 1; attempt <= limitDto.maxAttempts; attempt += 1) {
@@ -155,7 +157,12 @@ export class RequestDataSource<
 
       yield responseConfig.raw ? response : data;
 
-      paginationDto.page += 1;
+      fetchedPages += 1;
+
+      if (!consume) {
+        paginationDto.page += 1;
+      }
+
       paginationDto.pageCursor = pagination.pageCursor;
 
       const hasMoreUnpaged = paginationDto.unpaged && pagination.pageCursor !== null;
@@ -165,7 +172,7 @@ export class RequestDataSource<
         return;
       }
 
-      if (paginationDto.page - 1 >= limitDto.maxPage) {
+      if (fetchedPages >= limitDto.maxPages) {
         if (responseConfig.bulkCallback) {
           await responseConfig.bulkCallback(paginationDto.page);
         }
