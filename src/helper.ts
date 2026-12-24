@@ -15,6 +15,29 @@ export class RequestHelper {
     };
   }
 
+  static getBackoffWindow(windowSeconds: number, stepSeconds: number) {
+    const window = Math.max(1, windowSeconds);
+    const offsets: number[] = [];
+
+    for (let offset = Math.max(1, stepSeconds); offset < window; offset *= 2) {
+      offsets.push(offset);
+    }
+
+    offsets.push(window);
+
+    return {
+      attemptLimit: offsets.length,
+      getAttemptOffset: (attempt: number) => {
+        const index = Math.min(offsets.length, Math.max(1, attempt)) - 1;
+        const maxSeconds = offsets[index];
+        const minSeconds = index > 0 ? offsets[index - 1] : maxSeconds / 2;
+        const seconds = minSeconds + Math.random() * (maxSeconds - minSeconds);
+
+        return parseFloat(seconds.toFixed(2));
+      },
+    };
+  }
+
   static startLoopSleep(minSeconds = 1) {
     const startMs = Date.now();
 
